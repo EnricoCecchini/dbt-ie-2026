@@ -1,0 +1,36 @@
+{{ config(materialized='table') }}
+
+-- grain: one row per order, whatever its status
+select
+    order_id,
+    customer_id,
+    ordered_at,
+    order_status,
+    payment_method,
+    currency,
+    subtotal,
+    tax_amount,
+    shipping_cost,
+    discount_amount,
+    total_amount,
+    order_item_count,
+    total_quantity,
+    gross_item_revenue,
+    net_item_revenue,
+    carrier,
+    shipping_method,
+    shipped_on,
+    estimated_delivery_on,
+    delivered_on,
+    days_to_ship,
+    days_late,
+    is_late,
+    shipping_performance_bucket,
+    total_paid_amount,
+    payment_status_summary,
+    is_paid,
+    is_completed_order,
+    is_cancelled_order,
+    is_refunded_order,
+    is_revenue_order
+from {{ ref('int_orders_enriched') }}
