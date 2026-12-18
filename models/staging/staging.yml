@@ -1,0 +1,123 @@
+version: 2
+
+models:
+  - name: stg_categories
+    columns:
+      - name: category_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_customer_addresses
+    columns:
+      - name: address_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_inventory
+    # no single-column key: one row per product and warehouse
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - product_id
+            - warehouse
+    columns:
+      - name: product_id
+        description: "Primary key, together with warehouse"
+        data_tests:
+          - not_null
+      - name: warehouse
+        description: "Primary key, together with product_id"
+        data_tests:
+          - not_null
+
+  - name: stg_marketing_campaigns
+    columns:
+      - name: campaign_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_order_items
+    columns:
+      - name: order_item_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_products
+    columns:
+      - name: product_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_returns
+    columns:
+      - name: return_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_reviews
+    columns:
+      - name: review_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_shipping
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_suppliers
+    columns:
+      - name: supplier_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_website_sessions
+    columns:
+      - name: session_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
