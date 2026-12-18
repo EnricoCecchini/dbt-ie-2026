@@ -1,0 +1,133 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "One row per customer, with attributes and order history."
+    columns:
+      - name: customer_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        description: "Customer email"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_segment
+        description: "Segment: Bronze, Silver, Gold or Platinum"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('segments')
+              field: customer_segment
+
+  - name: dim_products
+    description: "One row per product, with category and supplier."
+    columns:
+      - name: product_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: "Product category"
+        data_tests:
+          - not_null
+      - name: supplier_name
+        description: "Product supplier"
+        data_tests:
+          - not_null
+
+  - name: mart_orders
+    description: "One row per order, with item, shipping and payment details."
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer who placed the order"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: order_status
+        description: "Fulfillment status of the order"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['pending', 'shipped', 'completed', 'cancelled', 'refunded']
+
+  - name: mart_monthly_revenue
+    description: "One row per calendar month."
+    columns:
+      - name: order_month
+        description: "First day of the month"
+        data_tests:
+          - unique
+          - not_null
+      - name: gross_revenue
+        description: "Sum of all order totals"
+        data_tests:
+          - not_null
+
+  - name: mart_revenue_by_segment
+    description: "One row per customer segment and calendar month."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_segment
+            - order_month
+    columns:
+      - name: customer_segment
+        description: "Customer segment"
+        data_tests:
+          - not_null
+      - name: order_month
+        description: "First day of the month"
+        data_tests:
+          - not_null
+
+  - name: mart_product_performance
+    description: "One row per product. Item revenue does not match order totals in the source data."
+    columns:
+      - name: product_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+
+  - name: mart_shipping_performance
+    description: "One row per carrier and shipping method."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - carrier
+            - shipping_method
+    columns:
+      - name: carrier
+        description: "Shipping carrier"
+        data_tests:
+          - not_null
+      - name: shipping_method
+        description: "Shipping method"
+        data_tests:
+          - not_null
+
+  - name: mart_repeat_customers
+    description: "One row per customer with more than one order."
+    columns:
+      - name: customer_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
