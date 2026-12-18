@@ -1,0 +1,139 @@
+version: 2
+
+models:
+  - name: int_customers_enriched
+    description: "One row per customer, with segment ID, full name and email domain."
+    columns:
+      - name: customer_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_segment
+        description: "Segment: Bronze, Silver, Gold or Platinum"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('segments')
+              field: customer_segment
+      - name: segment_id
+        description: "Segment ID from the segments seed"
+        data_tests:
+          - not_null
+
+  - name: int_order_items_summary
+    description: "One row per order that has items, with item totals."
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+
+  - name: int_orders_with_items
+    description: "One row per order: order header plus item totals."
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer who placed the order"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+  - name: int_order_shipping_status
+    description: "One row per order with shipping information, with delivery timing."
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: shipping_performance_bucket
+        description: "Delivery date compared with the estimate"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['not_shipped', 'early', 'on_time', 'late', 'unknown']
+
+  - name: int_payments_by_order
+    description: "One row per order with at least one payment."
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: payment_status_summary
+        description: "Overall payment status of the order"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['paid', 'partially_paid', 'payment_issue', 'unpaid']
+
+  - name: int_orders_enriched
+    description: "One row per order: items, shipping, payments and business flags."
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer who placed the order"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: shipping_performance_bucket
+        description: "Delivery date compared with the estimate"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['not_shipped', 'early', 'on_time', 'late', 'unknown']
+      - name: payment_status_summary
+        description: "Overall payment status; unpaid when there is no payment"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['paid', 'partially_paid', 'payment_issue', 'unpaid']
+
+  - name: int_customer_order_sequence
+    description: "One row per order, numbered within each customer."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_id
+            - customer_order_number
+    columns:
+      - name: order_id
+        description: "Primary key"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer who placed the order"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: customer_order_number
+        description: "1 for the customer's first order, then 2, 3..."
+        data_tests:
+          - not_null
